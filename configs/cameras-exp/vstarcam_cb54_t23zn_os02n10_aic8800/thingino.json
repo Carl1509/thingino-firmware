@@ -14,7 +14,7 @@
     },
     "mmc_cd": 61,
     "mmc_power": {
-      "active_low": false,
+      "active_low": true,
       "pin": 62
     },
     "white": 59
