@@ -1,0 +1,12 @@
+config BR2_PACKAGE_WIFI_AIC8800_VENDOR
+	bool "AIC8800 FullMAC vendor driver (binary, SDIO)"
+	select BR2_LINUX_KERNEL
+	select BR2_PACKAGE_THINGINO_KOPT_MMC
+	help
+	  Prebuilt AIC8800 FullMAC SDIO driver (rwnx 6.5.2.7) from the
+	  vendor firmware, together with the userspace bring-up helpers.
+	  The driver exposes vnet0 and /dev/aic_cdev instead of a cfg80211
+	  wlan0, so the stock wpa_supplicant path is not used.
+
+	  Source is unavailable; the module was extracted from the stock
+	  firmware and its vermagic matches the Thingino 3.10.14 kernel.

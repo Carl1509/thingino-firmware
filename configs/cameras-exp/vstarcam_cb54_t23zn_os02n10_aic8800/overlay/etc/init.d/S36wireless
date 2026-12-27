@@ -1,0 +1,63 @@
+#!/bin/sh
+
+# AIC8800 vendor FullMAC WiFi bring-up (SDIO on MMC1).
+# The vendor driver creates vnet0 and /dev/aic_cdev; aic_wifi_up.sh
+# associates using credentials from /etc/wpa_supplicant.conf.
+
+MODDIR="/lib/modules/$(uname -r)/extra"
+
+start() {
+	echo -c 15 "Starting wireless interface"
+
+	if [ -d /proc/jz/mdio ]; then
+		echo "GMAC is enabled, skipping MMC1"
+	else
+		echo "Set GPIO pins with /sbin/mmc_gpio"
+		/sbin/mmc_gpio
+		echo "Send INSERT to MMC1"
+		mmc 1
+	fi
+
+	if ! grep -q '^warn_shim ' /proc/modules; then
+		insmod "$MODDIR/warn_shim.ko" || return 1
+	fi
+	if ! grep -q '^aic8800_netdrv ' /proc/modules; then
+		echo "Loading AIC8800 vendor driver"
+		insmod "$MODDIR/aic8800_netdrv.ko" || return 1
+	fi
+
+	i=0
+	while [ "$i" -lt 50 ]; do
+		[ -e /dev/aic_cdev ] && break
+		i=$((i + 1))
+		sleep 0.1
+	done
+
+	if [ -x /usr/sbin/aic_wifi_up.sh ]; then
+		/usr/sbin/aic_wifi_up.sh
+	fi
+}
+
+stop() {
+	echo -c 15 "Stopping wireless interface"
+	ip link set vnet0 down 2>/dev/null
+}
+
+case "$1" in
+	start)
+		start
+		;;
+	stop)
+		stop
+		;;
+	restart)
+		stop
+		start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac
+
+exit 0

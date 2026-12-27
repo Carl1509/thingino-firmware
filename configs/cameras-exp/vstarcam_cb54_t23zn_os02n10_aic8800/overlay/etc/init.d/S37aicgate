@@ -1,0 +1,49 @@
+#!/bin/sh
+
+# AIC8800 cmd6 power-gate keepalive.
+# The AIC8800 gate cuts SoC power ~80 s after the last cmd6 check-in.
+# Send a check-in every 10 s (8x margin); the driver logs one line per
+# frame, so keep the interval high enough to avoid filling the serial
+# console buffer. Log on tmpfs to avoid data partition wear.
+
+DAEMON="/usr/sbin/aic_gate_keepalive"
+PIDFILE="/run/aic_gate_keepalive.pid"
+LOG="/tmp/aic_gate.log"
+
+start() {
+	echo -c 15 "Starting AIC gate keepalive"
+	if [ ! -x "$DAEMON" ]; then
+		echo "$DAEMON missing" >&2
+		exit 1
+	fi
+	"$DAEMON" 10000 >>"$LOG" 2>&1 &
+	echo $! >"$PIDFILE"
+}
+
+stop() {
+	echo -c 15 "Stopping AIC gate keepalive"
+	if [ -f "$PIDFILE" ]; then
+		kill "$(cat "$PIDFILE")" 2>/dev/null
+		rm -f "$PIDFILE"
+	fi
+}
+
+case "$1" in
+	start)
+		start
+		;;
+	stop)
+		stop
+		;;
+	restart)
+		stop
+		sleep 1
+		start
+		;;
+	*)
+		echo "Usage: $0 {start|stop|restart}"
+		exit 1
+		;;
+esac
+
+exit 0

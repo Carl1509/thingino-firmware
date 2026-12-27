@@ -1,6 +1,10 @@
 WIFI_SITE_METHOD = local
 WIFI_SITE = $(BR2_EXTERNAL_THINGINO_PATH)/package/wifi
+ifeq ($(BR2_PACKAGE_WIFI_AIC8800_VENDOR),y)
+WIFI_DEPENDENCIES =
+else
 WIFI_DEPENDENCIES = wpa_supplicant
+endif
 
 WIFI_TEMPLATE_PYTHON = $(shell command -v python3)
 WIFI_TEMPLATE_RENDERER = $(BR2_EXTERNAL_THINGINO_PATH)/scripts/render_template.py
@@ -28,6 +32,7 @@ WIFI_AIC8800_INTERFACE := $(if $(BR2_PACKAGE_WIFI_AIC8800_SDIO),sdio,$(if $(BR2_
 WIFI_WS73V100_INTERFACE := $(if $(BR2_PACKAGE_WIFI_WS73V100_USB),usb,sdio)
 
 $(eval $(call WIFI_ADD_DRIVER,BR2_PACKAGE_WIFI_AIC8800,aic8800_fdrv,$(WIFI_AIC8800_INTERFACE)))
+$(eval $(call WIFI_ADD_DRIVER,BR2_PACKAGE_WIFI_AIC8800_VENDOR,aic8800_netdrv,sdio))
 $(eval $(call WIFI_ADD_DRIVER,BR2_PACKAGE_WIFI_ATBM6012B,atbm6012b,usb))
 $(eval $(call WIFI_ADD_DRIVER,BR2_PACKAGE_WIFI_ATBM6012BX,atbm6012bx,usb))
 $(eval $(call WIFI_ADD_DRIVER,BR2_PACKAGE_WIFI_ATBM6031,atbm6031,sdio))
@@ -160,6 +165,21 @@ define WIFI_LINUX_CONFIG_FIXUPS
 	$(call KCONFIG_SET_OPT,CONFIG_RFKILL,y)
 endef
 
+ifeq ($(BR2_PACKAGE_WIFI_AIC8800_VENDOR),y)
+define WIFI_INSTALL_TARGET_CMDS
+	# The vendor FullMAC driver creates vnet0 and performs association through
+	# its private ioctl. Keep only the MMC pinmux helper and credentials file.
+	if [ "$(BR2_PACKAGE_THINGINO_KOPT_MMC1_PA_4BIT)" = "y" ]; then \
+		$(INSTALL) -D -m 0755 $(WIFI_PKGDIR)/files/mmc_gpio_pa \
+			$(TARGET_DIR)/usr/sbin/mmc_gpio ; \
+	else \
+		$(INSTALL) -D -m 0755 $(WIFI_PKGDIR)/files/mmc_gpio_pb \
+			$(TARGET_DIR)/usr/sbin/mmc_gpio ; \
+	fi
+	$(INSTALL) -D -m 0644 $(WIFI_PKGDIR)/files/wpa_supplicant.conf \
+		$(TARGET_DIR)/etc/wpa_supplicant.conf
+endef
+else
 define WIFI_INSTALL_TARGET_CMDS
 	$(INSTALL) -d $(TARGET_DIR)/etc/init.d
 
@@ -250,6 +270,7 @@ define WIFI_INSTALL_TARGET_CMDS
 	#$(INSTALL) -D -m 0644 $(WIFI_PKGDIR)/files/bootstrap-icons.woff2 $(TARGET_DIR)/var/www/a/fonts/bootstrap-icons.woff2
 
 endef
+endif
 
 # MT7601u wifi driver needs a PSK for the portal AP to function
 ifeq ($(BR2_PACKAGE_WIFI_MT7601U),y)

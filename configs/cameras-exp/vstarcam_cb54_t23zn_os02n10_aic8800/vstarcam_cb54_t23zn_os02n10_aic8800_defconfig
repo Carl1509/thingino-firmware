@@ -1,0 +1,25 @@
+# NAME: Vstarcam CB54 (T23ZN, OS02N10, AIC8800 SDIO)
+# FRAG: soc-xburst1 core
+BR2_INGENIC_SOC_MODEL="t23zn"
+BR2_PACKAGE_THINGINO_KOPT_MMC0=y
+BR2_PACKAGE_THINGINO_KOPT_MMC0_PB_4BIT=y
+BR2_PACKAGE_THINGINO_KOPT_MMC1=y
+BR2_PACKAGE_THINGINO_KOPT_MMC1_PB_4BIT=y
+BR2_PACKAGE_THINGINO_KOPT_PWM=y
+BR2_PACKAGE_WIFI=y
+BR2_PACKAGE_WIFI_AIC8800_VENDOR=y
+BR2_SENSOR_1_NAME="os02n10"
+BR2_THINGINO_AUDIO=y
+BR2_THINGINO_DEV_PACKAGES=y
+BR2_THINGINO_RMEM_MB=18
+BR2_THINGINO_SDCARD=y
+FLASH_SIZE_MB=8
+#
+# NOTES:
+#  - SoC: Ingenic T23ZN, 64MB RAM (46M+18M rmem split).
+#  - Sensor: OS02N10 at I2C0 0x3c, reset PA18; sensor override in prudynt.json.
+#  - WiFi: AIC8800D80 SDIO on MMC1 (PB 4-bit), vendor FullMAC driver.
+#    Uses its private vnet0 path; generic WPA supplicant/captive portal are
+#    omitted. S37aicgate feeds the cmd6 check-in to prevent the ~80 s reset.
+#  - Flash: 8MB SPI NOR.
+#  - UART: ttyS1 console.

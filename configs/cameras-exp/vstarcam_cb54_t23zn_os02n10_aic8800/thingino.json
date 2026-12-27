@@ -1,0 +1,22 @@
+{
+  "gpio": {
+    "button_reset": 52,
+    "speaker": 63,
+    "ir850": 54,
+    "ircut": "38 39",
+    "led_b": {
+      "active_low": false,
+      "pin": 49
+    },
+    "led_g": {
+      "active_low": false,
+      "pin": 50
+    },
+    "mmc_cd": 61,
+    "mmc_power": {
+      "active_low": false,
+      "pin": 62
+    },
+    "white": 59
+  }
+}
